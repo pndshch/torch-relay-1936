@@ -4,318 +4,357 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>聖火リレー 1936 | Pinda Lab</title>
-<meta name="description" content="史上初の聖火リレー。1936ベルリン五輪の炎を運べ。">
+<meta name="description" content="1936年ベルリン五輪・初の聖火リレー。3Dタイミング・リズムゲームで次の走者へバトンタッチ。">
 <meta property="og:title" content="Torch Relay 1936">
-<meta property="og:description" content="First Olympic torch relay. Carry the 1936 Berlin flame.">
-<meta name="twitter:card" content="summary">
 <style>
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html, body { width:100%; height:100%; overflow:hidden; background:#0d1117; color:#e6edf3; font-family:'Hiragino Maru Gothic ProN', system-ui, sans-serif; user-select:none; }
-#scene { position:fixed; inset:0; }
-.hud { position:fixed; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; z-index:5; }
-.badge { background:rgba(13,17,23,0.7); border:1px solid #30363d; border-radius:10px; padding:8px 14px; backdrop-filter:blur(6px); }
-.badge .lbl { font-size:10px; color:#8b949e; letter-spacing:1px; text-transform:uppercase; font-family:system-ui,sans-serif; }
-.badge .val { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
-.title-bar { position:fixed; bottom:14px; left:0; right:0; text-align:center; pointer-events:none; z-index:5; }
-.title-bar h1 { font-size:18px; font-weight:800; }
-.title-bar .sub { font-size:11px; color:#8b949e; margin-top:2px; font-family:system-ui,sans-serif; }
-.lang-switch { position:fixed; top:12px; right:12px; display:flex; gap:2px; background:rgba(22,27,34,0.9); border:1px solid #30363d; border-radius:8px; padding:3px; z-index:10; pointer-events:auto; }
-.lang-btn { background:transparent; border:none; color:#7d8590; font-size:11px; font-weight:600; padding:4px 8px; border-radius:5px; cursor:pointer; font-family:system-ui,sans-serif; }
-.lang-btn.active { background:#f97316; color:#0d1117; }
-.help { position:fixed; bottom:80px; left:0; right:0; text-align:center; color:#8b949e; font-size:12px; pointer-events:none; z-index:5; opacity:0.85; }
-.banner { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(13,17,23,0.92); border:1px solid #f97316; border-radius:16px; padding:24px 32px; text-align:center; z-index:20; min-width:260px; }
-.banner .big { font-size:30px; font-weight:800; color:#f97316; }
-.banner .small { font-size:13px; color:#8b949e; margin-top:6px; line-height:1.6; }
-.banner button { margin-top:14px; background:#f97316; color:#0d1117; border:none; padding:8px 22px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; }
-.hidden { display:none !important; }
-.toast { position:fixed; left:50%; top:30%; transform:translate(-50%,-50%); background:#f97316; color:#0d1117; padding:6px 14px; border-radius:14px; font-weight:800; font-size:18px; pointer-events:none; opacity:0; transition:opacity 0.2s, top 0.4s; z-index:15; }
-.toast.show { opacity:1; top:24%; }
-.foot { position:fixed; bottom:6px; right:10px; font-size:10px; color:#484f58; font-family:system-ui,sans-serif; z-index:5; }
-.foot a { color:#7d8590; text-decoration:none; }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#1c0a05;color:#fed7aa;font-family:'Hiragino Maru Gothic ProN',system-ui,sans-serif;user-select:none}
+#scene{position:fixed;inset:0}
+.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:5;gap:10px;flex-wrap:wrap}
+.badge{background:rgba(13,17,23,0.65);border:1px solid #f97316;border-radius:10px;padding:8px 14px;backdrop-filter:blur(6px)}
+.badge .lbl{font-size:10px;color:#f97316;letter-spacing:1px;text-transform:uppercase;font-family:system-ui,sans-serif}
+.badge .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#fed7aa}
+.combo{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:42px;font-weight:900;color:#facc15;text-shadow:0 0 16px #f97316;opacity:0;transition:opacity .2s, top .4s;pointer-events:none;z-index:8}
+.combo.show{opacity:1;top:42%}
+.help{position:fixed;bottom:118px;left:0;right:0;text-align:center;color:#fed7aa;font-size:13px;pointer-events:none;z-index:5;opacity:0.85}
+.tap-area{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:96%;max-width:340px;height:84px;background:rgba(249,115,22,0.18);border:2px solid #f97316;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fed7aa;font-size:18px;font-weight:800;cursor:pointer;backdrop-filter:blur(8px);font-family:system-ui,sans-serif;z-index:6;letter-spacing:2px;touch-action:manipulation;user-select:none}
+.tap-area:active{background:rgba(249,115,22,0.45)}
+.tap-area.hot{background:rgba(34,197,94,0.35);border-color:#22c55e;color:#bbf7d0}
+.tap-area.too-late{background:rgba(239,68,68,0.35);border-color:#ef4444;color:#fecaca}
+.banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(13,17,23,0.95);border:2px solid #f97316;border-radius:16px;padding:24px 32px;text-align:center;z-index:20;min-width:280px;max-width:90vw}
+.banner .big{font-size:36px;font-weight:900;color:#f97316}
+.banner .label{font-size:12px;color:#fb923c;letter-spacing:2px;text-transform:uppercase;font-family:system-ui,sans-serif;margin-bottom:6px}
+.banner .small{font-size:13px;color:#a8b3c4;margin-top:8px;line-height:1.6}
+.banner .stats{display:flex;justify-content:space-around;margin:14px 0;gap:18px}
+.banner .stats div{font-size:11px;color:#fb923c;letter-spacing:1px}
+.banner .stats div b{display:block;font-size:22px;color:#fed7aa;font-weight:900;margin-top:2px}
+.banner button{margin-top:14px;background:#f97316;color:#1c0a05;border:none;padding:10px 28px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.hidden{display:none !important}
+.lang-switch{position:fixed;top:14px;right:14px;display:flex;gap:2px;background:rgba(22,17,14,0.9);border:1px solid #f97316;border-radius:8px;padding:3px;z-index:10}
+.lang-btn{background:transparent;border:none;color:#7d8590;font-size:11px;font-weight:600;padding:4px 8px;border-radius:5px;cursor:pointer;font-family:system-ui,sans-serif}
+.lang-btn.active{background:#f97316;color:#1c0a05}
+.foot{position:fixed;bottom:6px;right:10px;font-size:10px;color:#7d8590;font-family:system-ui,sans-serif;z-index:5}
+.foot a{color:#fb923c;text-decoration:none}
+.flame-bar{position:fixed;top:60px;left:50%;transform:translateX(-50%);width:200px;height:8px;background:rgba(249,115,22,0.15);border:1px solid #f97316;border-radius:4px;overflow:hidden;z-index:5}
+.flame-bar-fill{height:100%;background:linear-gradient(90deg,#f97316,#facc15);width:100%;transition:width .25s}
+.flame-bar-label{position:fixed;top:46px;left:50%;transform:translateX(-50%);font-size:10px;color:#fb923c;letter-spacing:2px;text-transform:uppercase;font-family:system-ui,sans-serif;z-index:5}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <div class="hud">
-    <div class="badge"><div class="lbl" data-i18n="score">SCORE</div><div class="val" id="score">0</div></div>
-    <div class="badge"><div class="lbl" data-i18n="time">TIME</div><div class="val" id="time">30</div></div>
+    <div class="badge"><div class="lbl" data-i18n="relays">継承</div><div class="val" id="score">0</div></div>
+    <div class="badge"><div class="lbl" data-i18n="combo">コンボ</div><div class="val" id="combo">0</div></div>
+</div>
+<div class="flame-bar-label" data-i18n="flameLabel">FLAME</div>
+<div class="flame-bar"><div class="flame-bar-fill" id="flame"></div></div>
+<div class="combo" id="comboMsg"></div>
+<div class="help" id="help" data-i18n="help">緑ゾーン(◯)で TAP! 次の走者にバトンタッチ</div>
+<button class="tap-area" id="tapArea" data-i18n="tapMsg">TAP TO HANDOFF</button>
+<div class="banner hidden" id="banner">
+    <div class="label" data-i18n="result">リレー終了</div>
+    <div class="big" id="bannerBig">0</div>
+    <div class="stats">
+        <div data-i18n="relayS">継承数<b id="sRelay">0</b></div>
+        <div data-i18n="perfectS">パーフェクト<b id="sPerf">0</b></div>
+        <div data-i18n="bestS">ベスト<b id="sBest">0</b></div>
+    </div>
+    <div class="small" data-i18n="bannerSub">90年前 — 1936年 ベルリン五輪 史上初の聖火リレー</div>
+    <button id="restart" data-i18n="replay">もう一度</button>
 </div>
 <div class="lang-switch">
     <button class="lang-btn active" data-lang="ja">JP</button>
     <button class="lang-btn" data-lang="en">EN</button>
 </div>
-<div class="help" id="help" data-i18n="help">聖火をタップしてリレー</div>
-<div class="title-bar">
-    <h1 data-i18n="titleBar">聖火リレー 1936</h1>
-    <div class="sub" data-i18n="sub">90年前 · 1936 · 初の聖火リレー</div>
-</div>
-<div class="toast" id="toast"></div>
-<div class="banner hidden" id="banner">
-    <div class="big" id="bannerBig">+1</div>
-    <div class="small" id="bannerSmall" data-i18n="bannerSmall">中継した炎</div>
-    <button id="restart" data-i18n="restart">もう一度</button>
-</div>
 <div class="foot"><a href="https://pndshch.github.io/" target="_blank">← Pinda Lab</a></div>
 
-<script>
-window.__GAME_CFG__ = {"bg1": "#1c0a05", "bg2": "#7c2d12", "accent": "#f97316", "glb": "scene.glb", "spawnTypes": [{"name": "torch", "score": 1, "tint": "#fb923c"}], "duration": 30, "modelSize": 1.5, "spawnInterval": 0.7};
-window.__I18N__ = {"ja": {"score": "スコア", "time": "残り時間", "help": "聖火をタップしてリレー", "titleBar": "聖火リレー 1936", "sub": "90年前 · 1936 · 初の聖火リレー", "bannerSmall": "中継した炎", "restart": "もう一度"}, "en": {"score": "SCORE", "time": "TIME", "help": "Tap torches to relay", "titleBar": "Torch Relay 1936", "sub": "90yrs ago · 1936 · First Olympic torch relay", "bannerSmall": "Flames relayed", "restart": "Replay"}};
-</script>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
-  }
-}
-</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.161.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.161.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// ================ GAME CONFIG (overridden per game) ================
-const CFG = window.__GAME_CFG__ || {
-    bg1: '#0d1117', bg2: '#1a2236', accent: '#34d399',
-    glb: 'scene.glb', spawnTypes: [{name:'mob', score:1}],
-    duration: 30,
+const I18N = {
+    ja:{relays:'継承',combo:'コンボ',help:'緑ゾーン(◯)で TAP! 次の走者にバトンタッチ',
+        result:'リレー終了',relayS:'継承数',perfectS:'パーフェクト',bestS:'ベスト',
+        bannerSub:'90年前 — 1936年 ベルリン五輪 史上初の聖火リレー',replay:'もう一度',
+        flameLabel:'聖火',tapMsg:'TAP で バトンタッチ',perfect:'PERFECT!',good:'GOOD',miss:'MISS',late:'LATE...'},
+    en:{relays:'RELAYS',combo:'COMBO',help:'Tap during the green zone (◯) to hand off the torch',
+        result:'RELAY OVER',relayS:'RELAYS',perfectS:'PERFECT',bestS:'BEST',
+        bannerSub:'90yrs ago — 1936 Berlin Olympics first torch relay',replay:'Replay',
+        flameLabel:'FLAME',tapMsg:'TAP TO HANDOFF',perfect:'PERFECT!',good:'GOOD',miss:'MISS',late:'LATE...'}
 };
 
-const I18N = window.__I18N__ || { ja:{}, en:{} };
-
-// ================ THREE.js setup ================
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 
 const scene = new THREE.Scene();
-const bg = new THREE.Color(CFG.bg1);
-scene.background = bg;
-scene.fog = new THREE.Fog(CFG.bg2, 18, 60);
+scene.background = new THREE.Color('#1c0a05');
+scene.fog = new THREE.Fog('#7c2d12', 18, 60);
 
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 200);
-camera.position.set(0, 4, 12);
-camera.lookAt(0, 1, 0);
+camera.position.set(0, 3.5, 8);
+camera.lookAt(0, 1.2, -2);
 
-// Lighting
-scene.add(new THREE.HemisphereLight(0xffffff, 0x202030, 0.6));
-const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-sun.position.set(5, 10, 7);
-sun.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xffd6a0, 0x402010, 0.55));
+const sun = new THREE.DirectionalLight(0xffe0a0, 1.3);
+sun.position.set(5, 12, 6); sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left = -15; sun.shadow.camera.right=15;
-sun.shadow.camera.top=15; sun.shadow.camera.bottom=-15;
+sun.shadow.camera.left=-12; sun.shadow.camera.right=12; sun.shadow.camera.top=12; sun.shadow.camera.bottom=-12;
 scene.add(sun);
 
-// Ground
-const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(40, 48),
-    new THREE.MeshStandardMaterial({color: new THREE.Color(CFG.bg2).lerp(new THREE.Color('#000'), 0.4), roughness:0.9})
-);
-ground.rotation.x = -Math.PI/2;
-ground.receiveShadow = true;
-scene.add(ground);
+// Track (red oval, lanes visible from above-side)
+const trackMat = new THREE.MeshStandardMaterial({color:'#a13a1c', roughness:0.85});
+const track = new THREE.Mesh(new THREE.PlaneGeometry(40, 200), trackMat);
+track.rotation.x = -Math.PI/2;
+track.position.set(0, 0, -50);
+track.receiveShadow = true;
+scene.add(track);
+const grassMat = new THREE.MeshStandardMaterial({color:'#1a4020', roughness:0.9});
+const grassL = new THREE.Mesh(new THREE.PlaneGeometry(40, 200), grassMat);
+grassL.rotation.x = -Math.PI/2; grassL.position.set(-30, 0, -50); scene.add(grassL);
+const grassR = grassL.clone(); grassR.position.x = 30; scene.add(grassR);
 
-// Decorative ring
-const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(8, 0.08, 8, 64),
-    new THREE.MeshStandardMaterial({color: CFG.accent, emissive: CFG.accent, emissiveIntensity:0.5})
-);
-ring.rotation.x = -Math.PI/2;
-ring.position.y = 0.05;
-scene.add(ring);
+// Lane stripes (white)
+const stripeMat = new THREE.MeshStandardMaterial({color:'#f8fafc', roughness:0.8});
+for(const x of [-12, -6, 0, 6, 12]){
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 200), stripeMat);
+    s.position.set(x, 0.02, -50); scene.add(s);
+}
 
-// ================ Load glb model ================
-let modelTemplate = null;
-const loader = new GLTFLoader();
-loader.load(CFG.glb, (g)=>{
-    modelTemplate = g.scene;
-    modelTemplate.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; }});
-    // normalize size
-    const box = new THREE.Box3().setFromObject(modelTemplate);
-    const size = box.getSize(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z);
-    const targetSize = CFG.modelSize || 1.6;
-    if(maxDim > 0) modelTemplate.scale.multiplyScalar(targetSize / maxDim);
-    // center bottom on origin
-    const box2 = new THREE.Box3().setFromObject(modelTemplate);
-    const c = box2.getCenter(new THREE.Vector3());
-    modelTemplate.position.x -= c.x; modelTemplate.position.z -= c.z;
-    modelTemplate.position.y -= box2.min.y;
-    startGame();
-}, undefined, (err)=>{
-    console.warn('glb load failed, using fallback', err);
-    modelTemplate = makeFallbackMesh();
-    startGame();
-});
+// Handoff zone marker (always centered ahead)
+const zoneMat = new THREE.MeshStandardMaterial({color:'#22c55e', emissive:'#16a34a', emissiveIntensity:1.2, transparent:true, opacity:0.55});
+const zone = new THREE.Mesh(new THREE.CircleGeometry(2.0, 32), zoneMat);
+zone.rotation.x = -Math.PI/2; zone.position.set(0, 0.05, 0);
+scene.add(zone);
+// outer ring of zone
+const zoneRing = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.25, 32), new THREE.MeshBasicMaterial({color:'#bbf7d0', side:THREE.DoubleSide}));
+zoneRing.rotation.x = -Math.PI/2; zoneRing.position.set(0, 0.06, 0);
+scene.add(zoneRing);
 
-function makeFallbackMesh(){
+let runnerLitP, runnerDarkP, torchP, ringsP, podiumP;
+let ready = false;
+
+function makeProto(root, key){
+    let f = null;
+    root.traverse(o=>{ if(!f && o.isMesh && o.name && o.name.startsWith(key)) f = o; });
+    if(!f) return null;
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({color: CFG.accent});
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 0), mat);
-    m.castShadow = true; m.receiveShadow = true;
-    g.add(m);
-    return g;
+    const c = f.clone();
+    if(c.material) c.material = c.material.clone();
+    c.position.set(0,0,0); c.rotation.set(0,0,0);
+    c.castShadow = true; c.receiveShadow = true;
+    g.add(c); return g;
 }
 
-// ================ Game state ================
-let mobs = []; // {root, type, vy, life}
-let score = 0;
-let timeLeft = CFG.duration;
-let gameRunning = false;
-let lastSpawn = 0;
-const clock = new THREE.Clock();
+new GLTFLoader().load('scene.glb', (g)=>{
+    g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; }});
+    runnerLitP  = makeProto(g.scene, 'runner_lit');
+    runnerDarkP = makeProto(g.scene, 'runner_dark');
+    torchP      = makeProto(g.scene, 'torch_only');
+    ringsP      = makeProto(g.scene, 'rings');
+    podiumP     = makeProto(g.scene, 'podium');
+    if(runnerLitP && runnerDarkP){ initRunners(); placeBackdrop(); }
+    else initFallback();
+    ready = true;
+}, undefined, (e)=>{ console.error(e); ready=true; initFallback(); });
 
-function spawnMob(){
-    if(!modelTemplate) return;
-    const mob = modelTemplate.clone(true);
-    mob.traverse(o=>{ if(o.isMesh){ o.material = o.material.clone(); }});
-    // randomize tint per type if multiple types
-    const t = CFG.spawnTypes[Math.floor(Math.random()*CFG.spawnTypes.length)];
-    if(t.tint){
-        mob.traverse(o=>{ if(o.isMesh && o.material.color){ o.material.color.set(t.tint); }});
+// Two runners: current (lit) and next (dark, approaching from behind)
+let runnerCur=null, runnerNext=null, torchObj=null;
+function initRunners(){
+    runnerCur = runnerLitP.clone(true);
+    runnerCur.position.set(0, 0, 0);
+    runnerCur.rotation.y = Math.PI; // facing camera (south)
+    scene.add(runnerCur);
+
+    runnerNext = runnerDarkP.clone(true);
+    runnerNext.position.set(0, 0, -10);
+    runnerNext.rotation.y = Math.PI;
+    scene.add(runnerNext);
+}
+function initFallback(){
+    runnerCur = new THREE.Mesh(new THREE.BoxGeometry(0.5,1.2,0.5), new THREE.MeshStandardMaterial({color:'#ffffff'}));
+    runnerCur.position.set(0,0.6,0); scene.add(runnerCur);
+    runnerNext = runnerCur.clone();
+    runnerNext.material = runnerCur.material.clone();
+    runnerNext.material.color.set('#cccccc'); runnerNext.position.set(0,0.6,-10); scene.add(runnerNext);
+}
+
+function placeBackdrop(){
+    if(ringsP){
+        const r = ringsP.clone(true);
+        r.position.set(0, 4.5, -55);
+        r.scale.setScalar(2.0);
+        scene.add(r);
     }
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 5 + Math.random() * 4;
-    mob.position.set(Math.cos(angle)*dist, 0.5 + Math.random()*3.5, Math.sin(angle)*dist);
-    const scale = 0.7 + Math.random()*0.6;
-    mob.scale.multiplyScalar(scale);
-    mob.userData = { type: t, life: 0, vy: -0.3 - Math.random()*0.4, ay: 0, vrot: (Math.random()-0.5)*2 };
-    scene.add(mob);
-    mobs.push(mob);
-}
-
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-function onTap(ev){
-    if(!gameRunning) return;
-    const r = canvas.getBoundingClientRect();
-    const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
-    const y = (ev.touches ? ev.touches[0].clientY : ev.clientY) - r.top;
-    pointer.x = (x/r.width)*2 - 1;
-    pointer.y = -(y/r.height)*2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(mobs, true);
-    if(hits.length){
-        let root = hits[0].object;
-        while(root.parent && !mobs.includes(root)) root = root.parent;
-        const t = root.userData.type;
-        score += t.score;
-        document.getElementById('score').textContent = score;
-        showToast('+'+t.score);
-        // pop animation
-        const popDur = 0.25; const start = performance.now();
-        const initialScale = root.scale.x;
-        const popAnim = ()=>{
-            const e = (performance.now()-start)/1000/popDur;
-            if(e >= 1){ scene.remove(root); mobs = mobs.filter(m=>m!==root); return; }
-            root.scale.setScalar(initialScale * (1 + e*0.6));
-            root.position.y += 0.05;
-            root.traverse(o=>{ if(o.isMesh){ o.material.transparent=true; o.material.opacity = 1-e; }});
-            requestAnimationFrame(popAnim);
-        };
-        popAnim();
+    if(podiumP){
+        const p = podiumP.clone(true);
+        p.position.set(15, 0, -45); p.scale.setScalar(1.5); scene.add(p);
+        const p2 = podiumP.clone(true);
+        p2.position.set(-15, 0, -45); p2.scale.setScalar(1.5); scene.add(p2);
     }
 }
-canvas.addEventListener('click', onTap);
-canvas.addEventListener('touchstart', (e)=>{ e.preventDefault(); onTap(e); }, {passive:false});
 
-function showToast(text){
-    const t = document.getElementById('toast');
-    t.textContent = text;
-    t.classList.add('show');
-    clearTimeout(t._h);
-    t._h = setTimeout(()=>t.classList.remove('show'), 600);
-}
+const STATE = { score:0, perfect:0, combo:0, flame:1.0, running:false, time:0, gameOver:false,
+                phase:'approach', // approach -> hot -> too_late
+                phaseT:0, cycleT:0, cycleDur: 2.6 };
 
 function startGame(){
-    score = 0; timeLeft = CFG.duration; gameRunning = true;
-    document.getElementById('score').textContent = '0';
-    document.getElementById('time').textContent = timeLeft;
+    STATE.score=0; STATE.perfect=0; STATE.combo=0; STATE.flame=1.0;
+    STATE.running=true; STATE.gameOver=false; STATE.time=0;
+    STATE.phase='approach'; STATE.phaseT=0; STATE.cycleT=0; STATE.cycleDur=2.6;
+    document.getElementById('score').textContent='0';
+    document.getElementById('combo').textContent='0';
+    document.getElementById('flame').style.width='100%';
     document.getElementById('banner').classList.add('hidden');
-    mobs.forEach(m=>scene.remove(m));
-    mobs = [];
-    lastSpawn = 0;
+    document.getElementById('tapArea').className = 'tap-area';
+    if(runnerNext){ runnerNext.position.z = -10; }
 }
 
 function endGame(){
-    gameRunning = false;
-    document.getElementById('bannerBig').textContent = score;
+    STATE.running=false; STATE.gameOver=true;
+    let best = STATE.score;
+    try { best = Math.max(STATE.score, +(localStorage.getItem('tr-best')||0)); localStorage.setItem('tr-best', best); } catch(e){}
+    document.getElementById('bannerBig').textContent = STATE.score;
+    document.getElementById('sRelay').textContent = STATE.score;
+    document.getElementById('sPerf').textContent = STATE.perfect;
+    document.getElementById('sBest').textContent = best;
     document.getElementById('banner').classList.remove('hidden');
 }
-
 document.getElementById('restart').addEventListener('click', startGame);
 
-// Tick
-let tSec = 0;
+function showCombo(t){
+    const c = document.getElementById('comboMsg');
+    c.textContent = t; c.classList.add('show');
+    clearTimeout(c._h); c._h = setTimeout(()=>c.classList.remove('show'), 600);
+}
+
+function attemptHandoff(){
+    if(!STATE.running) return;
+    if(STATE.phase === 'approach'){
+        // too early
+        STATE.combo = 0; STATE.flame = Math.max(0, STATE.flame - 0.2);
+        showCombo(I18N[lang].miss);
+        document.getElementById('tapArea').className = 'tap-area too-late';
+        setTimeout(()=>{ document.getElementById('tapArea').className = 'tap-area'; }, 250);
+    } else if(STATE.phase === 'hot'){
+        // success — perfect if in the middle 30% of hot window
+        const mid = STATE.cycleDur * 0.18; // hot window length ~ 0.6s if cycle 3s; perfect = middle
+        const t = STATE.phaseT;
+        const perf = (t > mid*0.35 && t < mid*0.65);
+        STATE.combo += 1;
+        STATE.score += perf ? 3 : 1;
+        if(perf) STATE.perfect += 1;
+        STATE.flame = Math.min(1, STATE.flame + 0.10);
+        showCombo(perf ? I18N[lang].perfect : I18N[lang].good);
+        document.getElementById('score').textContent = STATE.score;
+        document.getElementById('combo').textContent = STATE.combo;
+        document.getElementById('tapArea').className = 'tap-area hot';
+        setTimeout(()=>{ document.getElementById('tapArea').className = 'tap-area'; }, 250);
+        // advance to next runner
+        nextRunner();
+    } else { // too_late
+        STATE.combo = 0; STATE.flame = Math.max(0, STATE.flame - 0.20);
+        showCombo(I18N[lang].late);
+        document.getElementById('tapArea').className = 'tap-area too-late';
+        setTimeout(()=>{ document.getElementById('tapArea').className = 'tap-area'; }, 250);
+    }
+    document.getElementById('flame').style.width = (STATE.flame*100) + '%';
+    if(STATE.flame <= 0) endGame();
+}
+
+function nextRunner(){
+    // Reset cycle, speed up gradually
+    STATE.phase = 'approach'; STATE.phaseT = 0; STATE.cycleT = 0;
+    STATE.cycleDur = Math.max(1.6, 2.6 - STATE.score * 0.04);
+    if(runnerNext){ runnerNext.position.z = -10 - Math.random()*4; }
+}
+
+document.getElementById('tapArea').addEventListener('click', attemptHandoff);
+window.addEventListener('keydown', e=>{ if(e.code === 'Space' || e.key === 'Enter'){ e.preventDefault(); attemptHandoff(); }});
+
+const clock = new THREE.Clock();
+
 function animate(){
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
-    tSec += dt;
-    // ring pulse
-    ring.scale.setScalar(1 + 0.04*Math.sin(tSec*2));
-    // camera gentle orbit
-    const camR = 13;
-    camera.position.x = Math.sin(tSec*0.07) * camR * 0.3;
-    camera.position.z = camR + Math.cos(tSec*0.07) * 1.2;
-    camera.position.y = 4.5 + Math.sin(tSec*0.4)*0.4;
-    camera.lookAt(0, 1.4, 0);
+    if(!ready){ renderer.render(scene, camera); return; }
+    STATE.time += dt;
 
-    // spawn
-    if(gameRunning){
-        if(tSec - lastSpawn > (CFG.spawnInterval || 0.7)){
-            lastSpawn = tSec;
-            spawnMob();
-        }
-        // mob update
-        for(let i=mobs.length-1; i>=0; i--){
-            const m = mobs[i];
-            m.userData.life += dt;
-            m.position.y += m.userData.vy * dt;
-            m.rotation.y += m.userData.vrot * dt;
-            if(m.position.y < 0.2 || m.userData.life > 4){
-                scene.remove(m);
-                mobs.splice(i,1);
+    // animate runner bob (running motion)
+    if(runnerCur) runnerCur.position.y = Math.abs(Math.sin(STATE.time*10))*0.10;
+
+    if(STATE.running){
+        STATE.cycleT += dt;
+        // approach phase: runnerNext moves from far (-10) to handoff zone (0)
+        const approachDur = STATE.cycleDur * 0.7;
+        const hotDur = STATE.cycleDur * 0.18;
+        if(STATE.cycleT < approachDur){
+            STATE.phase = 'approach';
+            const p = STATE.cycleT / approachDur;
+            if(runnerNext){
+                runnerNext.position.z = -10 + p * 8.5; // arrives just behind zone
+                runnerNext.position.y = Math.abs(Math.sin(STATE.time*12))*0.10;
+            }
+            // zone color = neutral
+            zoneMat.color.set('#fbbf24'); zoneMat.emissive.set('#f97316');
+        } else if(STATE.cycleT < approachDur + hotDur){
+            STATE.phase = 'hot';
+            STATE.phaseT = STATE.cycleT - approachDur;
+            if(runnerNext){
+                runnerNext.position.z = -1.5 + (STATE.phaseT/hotDur)*0.8; // pass through zone
+                runnerNext.position.y = Math.abs(Math.sin(STATE.time*12))*0.10;
+            }
+            zoneMat.color.set('#22c55e'); zoneMat.emissive.set('#16a34a');
+        } else {
+            STATE.phase = 'too_late';
+            STATE.phaseT = STATE.cycleT - approachDur - hotDur;
+            if(runnerNext) runnerNext.position.z = -0.7 + STATE.phaseT*4;
+            zoneMat.color.set('#ef4444'); zoneMat.emissive.set('#7f1d1d');
+            // if missed too long, lose
+            if(STATE.phaseT > 0.8){
+                STATE.combo = 0;
+                STATE.flame = Math.max(0, STATE.flame - 0.15);
+                document.getElementById('flame').style.width = (STATE.flame*100) + '%';
+                if(STATE.flame <= 0) endGame(); else nextRunner();
             }
         }
-        // time
-        timeLeft -= dt;
-        if(timeLeft <= 0){
-            timeLeft = 0;
-            endGame();
-        }
-        document.getElementById('time').textContent = Math.ceil(timeLeft);
+        // pulse the zone
+        zone.scale.setScalar(1 + Math.sin(STATE.time*6)*0.10);
+        zoneRing.rotation.z += dt;
     }
+
+    // camera gentle motion
+    camera.position.set(Math.sin(STATE.time*0.2)*0.4, 3.5, 8);
+    camera.lookAt(0, 1.2, -2);
+
     renderer.render(scene, camera);
 }
 animate();
 
-// resize
 window.addEventListener('resize', ()=>{
     renderer.setSize(window.innerWidth, window.innerHeight);
-    camera.aspect = window.innerWidth/window.innerHeight;
-    camera.updateProjectionMatrix();
+    camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
 });
 
-// i18n
-let lang = 'ja';
+let lang='ja';
 function applyLang(){
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(el=>{
         const k = el.getAttribute('data-i18n');
-        if(I18N[lang] && I18N[lang][k]) el.textContent = I18N[lang][k];
+        if(I18N[lang][k]) el.textContent = I18N[lang][k];
     });
 }
-document.querySelectorAll('.lang-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-        lang = btn.dataset.lang;
-        document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active', b===btn));
-        applyLang();
-    });
-});
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click', ()=>{
+    lang = b.dataset.lang;
+    document.querySelectorAll('.lang-btn').forEach(x=>x.classList.toggle('active', x===b));
+    applyLang();
+}));
 applyLang();
+
+const checkReady = setInterval(()=>{ if(ready){ clearInterval(checkReady); startGame(); } }, 100);
 </script>
 </body>
 </html>
